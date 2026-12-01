@@ -126,14 +126,23 @@ footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid 
   <div class="card">
     <div class="fields">
       <div class="full"><label for="q" data-i18n="search"></label><input id="q" type="search" autocomplete="off"></div>
+      <div><label for="fz" data-i18n="f_zone"></label><select id="fz"></select></div>
+      <div><label for="ft" data-i18n="f_temp"></label><select id="ft"></select></div>
+      <div><label for="fv" data-i18n="f_valid"></label><select id="fv"></select></div>
+      <div><label for="fm" data-i18n="f_mfr"></label><select id="fm"></select></div>
+      <div><label for="fmod" data-i18n="f_model"></label><select id="fmod"></select></div>
       <div class="full"><label for="file" data-i18n="import"></label><input id="file" type="file" accept=".xlsx,.xls,.csv"><div class="hint" data-i18n="import_h"></div></div>
+      <div class="full"><label for="remember" style="display:flex;gap:8px;align-items:center"><input id="remember" type="checkbox" checked style="width:auto"><span data-i18n="remember"></span></label></div>
+      <div class="full"><button class="btn small ghost" id="clearData" data-i18n="clear_data" hidden></button></div>
     </div>
     <div class="map" id="mapper" hidden></div>
   </div>
   <div class="card" style="margin-top:16px">
     <div id="exTag"></div>
+    <p class="note" id="acad" hidden data-i18n="acad_note" style="margin:0 0 10px"></p>
     <div class="tablewrap"><table id="certTable"></table></div>
     <div class="hint" id="certCount"></div>
+    <div class="hint" id="certSum"></div>
     <p class="note" data-i18n="tol_note"></p>
   </div>
 </section>
@@ -163,6 +172,7 @@ footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid 
         <div><label for="zone" data-i18n="zone"></label><select id="zone"></select></div>
         <div><label for="atemp" data-i18n="atemp"></label><select id="atemp"></select></div>
         <div class="full hint" data-i18n="zone_h"></div>
+        <div class="full hint" id="selInfo"></div>
       </div>
       <p class="src" style="margin-top:14px"><span class="pill warn" data-i18n="src_assume"></span></p>
       <div class="fields">
@@ -177,7 +187,7 @@ footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid 
       </div>
       <div class="hint" data-i18n="prices_h"></div>
     </div>
-    <div class="card" id="res2"></div></div><details class="card how" style="margin-top:16px"><summary data-i18n="how_h"></summary><div id="how2"></div></details><div hidden>
+    <div><div class="card" id="res2"></div><div class="card" id="mkt" hidden style="margin-top:16px"></div></div></div><details class="card how" style="margin-top:16px"><summary data-i18n="how_h"></summary><div id="how2"></div></details><div hidden>
   </div>
 </section>
 
@@ -217,13 +227,13 @@ hero_h:"Αποδίδει σωστά η αντλία θερμότητάς σας;
 hero_p:"Ελέγξτε το πιστοποιητικό του μοντέλου, δείτε τι κατανάλωση και κόστος να περιμένετε στο σπίτι σας, και συγκρίνετε με τις πραγματικές σας μετρήσεις.",
 tab1:"Πιστοποιητικό",tab2:"Αναμενόμενη απόδοση",tab3:"Ελέγχω την αντλία μου",
 t1_h:"Έλεγχος πιστοποιητικού Heat Pump KEYMARK",
-t1_p:"Αναζητήστε το μοντέλο σας στη βάση πιστοποιημένων προϊόντων. Φορτώστε το αρχείο που κατεβάσατε από το keymark.eu ή δείτε τα δοκιμαστικά δεδομένα. Το εργαλείο καλύπτει αντλίες αέρα-νερού και μόνο τη θέρμανση χώρου. Η τιμή SCOP που θα επιλέξετε πρέπει να αντιστοιχεί στη κλιματική ζώνη και τη θερμοκρασία εφαρμογής του πιστοποιητικού.",
+t1_p:"Αναζητήστε το μοντέλο σας και ελέγξτε αν το πιστοποιητικό είναι σε ισχύ. Για να γίνει αναζήτηση, φορτώστε αρχείο με πιστοποιημένα προϊόντα (π.χ. το αρχείο που παρέχει ο φορέας του σχήματος). Αν δεν έχετε αρχείο, γράψτε απευθείας το SCOP από το πιστοποιητικό σας στο βήμα 2. Το εργαλείο καλύπτει αντλίες αέρα-νερού και μόνο θέρμανση χώρου.",
 search:"Κατασκευαστής, μοντέλο ή αριθμός πιστοποιητικού",import:"Φόρτωση αρχείου Keymark (.xlsx ή .csv)",
-import_h:"Το αρχείο μένει στον υπολογιστή σας και δεν ανεβαίνει πουθενά.",
-ex_tag:"Δοκιμαστικά δεδομένα με φανταστικά μοντέλα, όχι πραγματικά προϊόντα",
+import_h:"Το αρχείο διαβάζεται τοπικά στο πρόγραμμα περιήγησης και δεν ανεβαίνει πουθενά.",
+ex_tag:"Παραδείγματα με πραγματικές δηλωμένες τιμές από αναφορές υποτύπου του HP KEYMARK (keymark.eu, αναφορές της 01.12.2026): GD TCL Tri-Thermal R290 Ultra 8 και 10 kW (011-1W1257) και Panasonic Aquarea STD 9-16 kW, μοντέλο των 12 kW (011-1W1374), σε Μέση, Ψυχρή και Θερμή ζώνη. Οι αναφορές δεν δίνουν ημερομηνία λήξης και τα πιστοποιητικά δεν βρέθηκαν στη βάση πιστοποιητικών του keymark.eu κατά την αναζήτηση (01.12.2026). Η ημερομηνία «Ισχύς έως» είναι υπόθεση: ημερομηνία πιστοποίησης + 10 έτη, με βάση τη δεκαετή διάρκεια ισχύος που αναφέρει το keymark.eu και που φαίνεται σε άλλα πιστοποιητικά της ίδιας βάσης. Δεν είναι επίσημο στοιχείο. Ελέγξτε την τρέχουσα κατάσταση στο keymark.eu. Δεν σημαίνουν σύσταση προϊόντος.",
 real_tag:"Δεδομένα από το αρχείο σας: ",
 c_mfr:"Κατασκευαστής",c_model:"Μοντέλο",c_scop:"SCOP",c_etas:"ηs %",c_prated:"Prated kW",c_sound:"Lw dB(A)",c_cert:"Πιστοποιητικό",c_valid:"Ισχύς έως",c_use:"Χρήση",
-use:"Χρήση στον υπολογισμό",valid:"Σε ισχύ",expired:"Έληξε",unk:"Άγνωστο",
+use:"Χρήση στον υπολογισμό",valid:"Σε ισχύ",assumed:"υπόθεση",expired:"Έληξε",unk:"Άγνωστο",
 cnt:"εμφανίζονται {a} από {b} εγγραφές",none:"Δεν βρέθηκε αποτέλεσμα.",
 map_h:"Αντιστοίχιση στηλών",nocol:"— καμία —",
 tol_note:"Στο σύστημα KEYMARK η δηλωμένη τιμή ισχύει με ανοχή περίπου −8% στην εποχική ενεργειακή απόδοση ηs. Η τιμή του πιστοποιητικού είναι εργαστηριακή και δεν είναι η απόδοση στο σπίτι.",
@@ -276,6 +286,14 @@ src_cert:"Από το πιστοποιητικό Keymark",src_user:"Δικά σ�
 scop3_l:"SCOP (από το πιστοποιητικό)",period:"Περίοδος μέτρησης",p_year:"Ολόκληρο έτος",p_part:"Μέρος του έτους",tout:"Μέση εξωτερική θερμοκρασία (°C)",tsup:"Μέση θερμοκρασία προσαγωγής (°C)",
 cond_h:"Συμπληρώστε τις συνθήκες μέτρησης. Το SCOP αφορά ολόκληρη περίοδο θέρμανσης στο κλίμα αναφοράς και σε συγκεκριμένη θερμοκρασία εφαρμογής.",cond_h2:"Συνθήκες:",cond_used:"Το SCOP αφορά: {z}, {a} °C.",c_tout:"Μέση εξωτερική: {v} °C.",c_tsup:"Μέση προσαγωγής: {v} °C.",
 w_part:"Η περίοδος δεν είναι ολόκληρο έτος. Το SPF δεν συγκρίνεται άμεσα με το SCOP και το αποτέλεσμα είναι μόνο ένδειξη.",w_temp:"Η μέση θερμοκρασία προσαγωγής είναι πιο κοντά στους {o} °C παρά στους {a} °C του SCOP που διαλέξατε. Δοκιμάστε το SCOP της άλλης θερμοκρασίας εφαρμογής.",
+f_zone:"Ζώνη",f_temp:"Θερμοκρασία εφαρμογής",f_valid:"Ισχύς πιστοποιητικού",all_o:"Όλες",only_valid:"Μόνο σε ισχύ",c_zone:"Ζώνη",c_temp:"Θερμ. εφαρμ.",zs_avg:"Μέση",zs_cold:"Ψυχρή",zs_warm:"Θερμή",more:"Εμφάνιση περισσότερων",
+sum_v:"Σε ισχύ: {v} · Έληξαν: {e} · Άγνωστο: {u}",remember:"Να θυμάται το αρχείο σε αυτό το πρόγραμμα περιήγησης (μένει μόνο στον υπολογιστή σας)",clear_data:"Αφαίρεση αρχείου από αυτόν τον υπολογιστή",cleared:"Το αρχείο αφαιρέθηκε.",restored:"Φορτώθηκε το αποθηκευμένο αρχείο ({n} εγγραφές).",
+acad_note:"Τα δεδομένα του Heat Pump KEYMARK χρησιμοποιούνται μόνο για ακαδημαϊκούς σκοπούς στο πλαίσιο της διπλωματικής εργασίας. Δεν ενσωματώνονται στο εργαλείο, δεν αναδημοσιεύονται και παραμένουν στον υπολογιστή σας.",
+sel_decl:"Δηλωμένα SCOP στο πιστοποιητικό",sel_ok:"Σε ισχύ έως {d}",sel_exp:"Το πιστοποιητικό έχει λήξει",sel_unk:"Χωρίς ημερομηνία ισχύος",sel_upd:"Το SCOP ενημερώθηκε από το πιστοποιητικό: {s}.",sel_none:"Το πιστοποιητικό δεν δηλώνει SCOP για αυτή τη ζώνη και θερμοκρασία. Η τιμή δεν άλλαξε.",
+mk_h:"Σύγκριση με την αγορά",mk_pct:"Εκατοστημόριο SCOP",mk_med:"Διάμεσος SCOP",mk_iqr:"Κεντρικό 50% (P25–P75)",mk_n:"Μοντέλα στη σύγκριση",mk_desc:"Το SCOP {s} είναι υψηλότερο από το {p}% των μοντέλων του αρχείου σας με την ίδια ζώνη και θερμοκρασία εφαρμογής ({z}, {a} °C).",
+mk_valid:"Μόνο πιστοποιητικά σε ισχύ",mk_small:"Λίγα μοντέλα στη σύγκριση, η εικόνα είναι αβέβαιη.",mk_nozt:"Το αρχείο δεν έχει στήλες ζώνης ή θερμοκρασίας, οπότε η σύγκριση γίνεται με όλες τις εγγραφές μαζί και δεν είναι αξιόπιστη.",mk_none:"Δεν υπάρχουν εγγραφές στο αρχείο για αυτή τη ζώνη και θερμοκρασία.",
+mk_note:"Η σύγκριση αφορά μόνο τις δηλωμένες εργαστηριακές τιμές των προϊόντων. Δεν δείχνει πόσο καλά θα αποδώσει στο σπίτι σας. Περιλαμβάνει και μοντέλα που δεν παράγονται πια, εκτός αν επιλέξετε μόνο πιστοποιητικά σε ισχύ.",
+f_mfr:"Κατασκευαστής",f_model:"Μοντέλο",all_m:"Όλοι",all_d:"Όλα",pick_m:"Επιλέξτε πρώτα κατασκευαστή",
 foot:"Ερευνητικό πρωτότυπο, μέρος διπλωματικής εργασίας ΑΠΘ για την αξιολόγηση της απόδοσης αντλιών θερμότητας. Δεν προορίζεται για εμπορική χρήση. Οι εκτιμήσεις βασίζονται σε βιβλιογραφικές τιμές και δεν αντικαθιστούν ενεργειακή μελέτη ή επιθεώρηση."
 },
 en:{
@@ -284,13 +302,13 @@ hero_h:"Is your heat pump performing as it should?",
 hero_p:"Check your model's certificate, see the consumption and cost to expect in your home, and compare with your own meter readings.",
 tab1:"Certificate",tab2:"Expected performance",tab3:"Check my pump",
 t1_h:"Heat Pump KEYMARK certificate check",
-t1_p:"Search for your model in the certified-products database. Load the file you downloaded from keymark.eu or view the sample data. The tool covers air-to-water pumps and space heating only. The SCOP you pick must match the climate zone and application temperature of the certificate.",
+t1_p:"Search for your model and check whether the certificate is valid. To search, load a file of certified products (e.g. the file provided by the scheme operator). If you have no file, type the SCOP from your certificate directly in step 2. The tool covers air-to-water pumps and space heating only.",
 search:"Manufacturer, model or certificate number",import:"Load Keymark file (.xlsx or .csv)",
-import_h:"The file stays on your computer and is not uploaded anywhere.",
-ex_tag:"Sample data with fictional models, not real products",
+import_h:"The file is read locally in your browser and is not uploaded anywhere.",
+ex_tag:"Examples with real declared values from HP KEYMARK subtype reports (keymark.eu, reports of 01.12.2026): GD TCL Tri-Thermal R290 Ultra 8 and 10 kW (011-1W1257) and Panasonic Aquarea STD 9-16 kW, 12 kW model (011-1W1374), in Average, Colder and Warmer zones. The reports give no valid-until date and the certificates were not found in the keymark.eu certificates database when searched (01.12.2026). The “Valid until” date is an assumption: certification date + 10 years, based on the ten-year validity stated by keymark.eu and seen on other certificates in the same database. It is not an official value. Check the current status at keymark.eu. Not a product recommendation.",
 real_tag:"Data from your file: ",
 c_mfr:"Manufacturer",c_model:"Model",c_scop:"SCOP",c_etas:"ηs %",c_prated:"Prated kW",c_sound:"Lw dB(A)",c_cert:"Certificate",c_valid:"Valid until",c_use:"Use",
-use:"Use in calculator",valid:"Valid",expired:"Expired",unk:"Unknown",
+use:"Use in calculator",valid:"Valid",assumed:"assumed",expired:"Expired",unk:"Unknown",
 cnt:"showing {a} of {b} records",none:"No match found.",
 map_h:"Column mapping",nocol:"— none —",
 tol_note:"Under KEYMARK the declared seasonal space heating efficiency ηs is accepted with a tolerance of about −8%. The certificate value is a laboratory figure, not the performance in your home.",
@@ -343,6 +361,14 @@ src_cert:"From the Keymark certificate",src_user:"Your own data",src_assume:"Ass
 scop3_l:"SCOP (from the certificate)",period:"Measurement period",p_year:"Whole year",p_part:"Part of the year",tout:"Mean outdoor temperature (°C)",tsup:"Mean supply temperature (°C)",
 cond_h:"Enter the measurement conditions. SCOP refers to a whole heating season in a reference climate at a given application temperature.",cond_h2:"Conditions:",cond_used:"SCOP refers to: {z}, {a} °C.",c_tout:"Mean outdoor: {v} °C.",c_tsup:"Mean supply: {v} °C.",
 w_part:"The period is not a whole year. SPF is not directly comparable with SCOP and the result is only an indication.",w_temp:"The mean supply temperature is closer to {o} °C than to the {a} °C of the SCOP you selected. Try the SCOP of the other application temperature.",
+f_zone:"Zone",f_temp:"Application temperature",f_valid:"Certificate validity",all_o:"All",only_valid:"Valid only",c_zone:"Zone",c_temp:"Appl. temp.",zs_avg:"Average",zs_cold:"Colder",zs_warm:"Warmer",more:"Show more",
+sum_v:"Valid: {v} · Expired: {e} · Unknown: {u}",remember:"Remember the file in this browser (it stays on your computer only)",clear_data:"Remove the file from this computer",cleared:"The file was removed.",restored:"Saved file loaded ({n} records).",
+acad_note:"Heat Pump KEYMARK data are used for academic purposes only, within the diploma thesis. They are not built into the tool, are not republished and stay on your computer.",
+sel_decl:"SCOP values declared in the certificate",sel_ok:"Valid until {d}",sel_exp:"The certificate has expired",sel_unk:"No validity date",sel_upd:"SCOP updated from the certificate: {s}.",sel_none:"The certificate does not declare a SCOP for this zone and temperature. The value was not changed.",
+mk_h:"Comparison with the market",mk_pct:"SCOP percentile",mk_med:"Median SCOP",mk_iqr:"Middle 50% (P25–P75)",mk_n:"Models in the comparison",mk_desc:"A SCOP of {s} is higher than {p}% of the models in your file with the same zone and application temperature ({z}, {a} °C).",
+mk_valid:"Valid certificates only",mk_small:"Few models in the comparison, so the picture is uncertain.",mk_nozt:"The file has no zone or temperature columns, so the comparison uses all records together and is not reliable.",mk_none:"The file has no records for this zone and temperature.",
+mk_note:"The comparison covers only the declared laboratory values of the products. It does not show how well the pump will perform in your home. It includes models that are no longer produced, unless you select valid certificates only.",
+f_mfr:"Manufacturer",f_model:"Model",all_m:"All",all_d:"All",pick_m:"Select a manufacturer first",
 foot:"Research prototype, part of an AUTh diploma thesis on heat pump performance evaluation. Not intended for commercial use. Estimates rely on literature values and do not replace an energy audit or inspection."
 }};
 
@@ -359,15 +385,22 @@ var CITIES=[
 ["myt","Μυτιλήνη","Mytilene",1080,null],["chi","Χίος","Chios",1123,null],["syr","Σύρος","Syros",790,null],
 ["nax","Νάξος","Naxos",735,7.5],["kos","Κως","Kos",952,null],["cor","Κέρκυρα","Corfu",1074,1.5]
 ];
-var SAMPLE=[
-["Example Brand A","EX-A 6 air/water","4.62",182,6,52,"EX-001","2027-03-31"],
-["Example Brand A","EX-A 10 air/water","4.38",172,10,56,"EX-002","2027-03-31"],
-["Example Brand B","EX-B 8 monobloc","4.85",190,8,54,"EX-014","2026-06-30"],
-["Example Brand B","EX-B 12 monobloc","4.51",177,12,58,"EX-015","2028-01-15"]
-].map(function(r){return{mfr:r[0],model:r[1],scop:r[2],etas:r[3],prated:r[4],sound:r[5],cert:r[6],valid:r[7]}});
+var SAMPLE=(function(){
+  /* real declared values copied from HP KEYMARK subtype reports generated on 01.12.2026 (keymark.eu); one representative model per subtype and size.
+     [manufacturer, model, Prated-size kW, sound outdoor, registration no., valid-until (not in reports), {zone:[[SCOP,etas,Prated] low,[..] medium]}] */
+  var M=[["GD TCL","THM8DFC",8,53,"011-1W1257","2036-05-12",{Average:[[5.84,231,8.08],[4.38,172,8.15]],Colder:[[4.97,196,8.11],[3.92,154,7.73]],Warmer:[[7.50,297,8.28],[5.57,220,8.66]]}],
+         ["GD TCL","THM10DFC",10,54,"011-1W1257","2036-05-12",{Average:[[5.50,217,10.22],[4.22,166,10.04]],Colder:[[4.77,188,9.94],[3.89,153,9.59]],Warmer:[[7.50,297,10.17],[5.39,213,10.22]]}],
+         ["Panasonic Marketing Europe GmbH","WH-ADC0316M9E82 / WH-WDG12ME8",12,55,"011-1W1374","2036-10-28",{Average:[[4.65,183,12.00],[3.58,140,12.00]],Colder:[[4.35,171,11.00],[3.26,127,11.00]],Warmer:[[6.20,245,12.00],[4.34,171,12.00]]}]];
+  var out=[];
+  M.forEach(function(m){Object.keys(m[6]).forEach(function(z){[0,1].forEach(function(k){
+    var v=m[6][z][k];
+    out.push({mfr:m[0],model:m[1],zone:z,temp:k?"Medium temperature":"Low temperature",scop:v[0].toFixed(2),etas:v[1],prated:v[2].toFixed(2),sound:m[3],cert:m[4],valid:m[5],assumed:true})})})});
+  return out;
+})();
+SAMPLE.forEach(function(r){prep(r)});
 
 var $=function(i){return document.getElementById(i)};
-var lang="el",tab="certificate",data=SAMPLE,isSample=true,fileName="",gapTouched=false,scop3Touched=false;
+var lang="el",tab="certificate",data=SAMPLE,isSample=true,fileName="",gapTouched=false,scop3Touched=false,sel=null,selMiss=false,shownLimit=50,mktValid=true,hasZT=true,hasDates=true;
 var E={heat:{oil:10.0,gas:10.0},eff:{gas:0.90,oil:0.85}};
 var KF={ins:[0.12,0.08,0.045]};
 function t(k,r){var s=(T[lang][k]!==undefined?T[lang][k]:k);if(r)for(var x in r)s=s.replace("{"+x+"}",r[x]);return s}
@@ -383,6 +416,9 @@ function applyLang(){
   $("lg-el").setAttribute("aria-pressed",lang==="el");$("lg-en").setAttribute("aria-pressed",lang==="en");
   
   fillSelect("fuel",["gas","oil"].map(function(i){return t("fuel_"+i)}),$("fuel").value||"0",["gas","oil"]);
+  fillSelect("fz",[t("all_o"),t("zs_avg"),t("zs_cold"),t("zs_warm")],$("fz").value||"",["","avg","cold","warm"]);
+  fillSelect("ft",[t("all_o"),"35 °C","55 °C"],$("ft").value||"",["","35","55"]);
+  fillSelect("fv",[t("all_o"),t("only_valid")],$("fv").value||"",["","valid"]);
   fillSelect("zone",[t("z_avg"),t("z_cold"),t("z_warm")],$("zone").value||"avg",["avg","cold","warm"]);
   fillSelect("atemp",[t("a_low"),t("a_med")],$("atemp").value||"35",["35","55"]);
   fillSelect("period",[t("p_year"),t("p_part")],$("period").value||"year",["year","part"]);
@@ -420,26 +456,59 @@ function validState(v){
   return d<new Date()?"expired":"valid";
 }
 function num(v){var n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n}
+var ZL={avg:"zs_avg",cold:"zs_cold",warm:"zs_warm"};
+function normZone(v){var x=String(v||"").toLowerCase();if(/avg|averag|μέσ/.test(x))return"avg";if(/cold|ψυχρ/.test(x))return"cold";if(/warm|θερμ|hot/.test(x))return"warm";return null}
+function normTemp(v){var x=String(v||"").toLowerCase();if(/low|χαμηλ|(^|\D)35(\D|$)/.test(x))return"35";if(/med|μεσα|μέσ|(^|\D)55(\D|$)/.test(x))return"55";return null}
+function prep(r){r._z=normZone(r.zone);r._t=normTemp(r.temp);var n=num(r.scop);r._s=(n&&n>0)?n:null;r._v=validState(r.valid);r._h=((r.mfr||"")+" "+(r.model||"")+" "+(r.cert||"")).toLowerCase();return r}
+function setData(rows,name,real){
+  data=rows.map(prep);isSample=!real;fileName=name||"";sel=null;shownLimit=50;
+  hasZT=data.some(function(r){return r._z||r._t});hasDates=data.some(function(r){return r._v!=="unk"});
+}
+function useSample(){data=SAMPLE;isSample=true;fileName="";sel=null;shownLimit=50;hasZT=true;hasDates=true;raw=null;$("mapper").hidden=true;$("mapper").innerHTML=""}
+function baseOk(r){var z=$("fz").value,tt=$("ft").value,vo=$("fv").value==="valid";return !((z&&r._z!==z)||(tt&&r._t!==tt)||(vo&&r._v!=="valid"))}
+function opt(sel,val,label){var o=document.createElement("option");o.value=val;o.textContent=label;sel.appendChild(o)}
+function uniq(list){var m={};list.forEach(function(x){x=String(x===undefined||x===null?"":x).trim();if(x)m[x]=1});return Object.keys(m).sort(function(a,b){return a.localeCompare(b)})}
+function refreshCascade(){
+  var fm=$("fm"),fd=$("fmod"),cm=fm.value,cd=fd.value,base=data.filter(baseOk);
+  var mk=uniq(base.map(function(r){return r.mfr}));if(mk.indexOf(cm)<0)cm="";
+  fm.innerHTML="";opt(fm,"",t("all_m")+" ("+fmt(mk.length)+")");mk.forEach(function(m){opt(fm,m,m)});fm.value=cm;
+  fd.innerHTML="";
+  if(!cm){opt(fd,"",t("pick_m"));fd.disabled=true;return}
+  var md=uniq(base.filter(function(r){return String(r.mfr||"").trim()===cm}).map(function(r){return r.model}));if(md.indexOf(cd)<0)cd="";
+  fd.disabled=false;opt(fd,"",t("all_d")+" ("+fmt(md.length)+")");md.forEach(function(m){opt(fd,m,m)});fd.value=cd;
+}
+function filtered(){
+  var fmv=$("fm").value,fdv=$("fmod").value,toks=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),z=$("fz").value,tt=$("ft").value,vo=$("fv").value==="valid";
+  return data.filter(function(r){
+    if(z&&r._z!==z)return false;if(tt&&r._t!==tt)return false;if(vo&&r._v!=="valid")return false;
+    if(fmv&&String(r.mfr||"").trim()!==fmv)return false;if(fdv&&String(r.model===undefined?"":r.model).trim()!==fdv)return false;
+    for(var i=0;i<toks.length;i++)if(r._h.indexOf(toks[i])<0)return false;return true});
+}
 function renderCerts(){
-  var q=$("q").value.trim().toLowerCase();
-  var rows=data.filter(function(r){return !q||((r.mfr||"")+" "+(r.model||"")+" "+(r.cert||"")).toLowerCase().indexOf(q)>=0});
-  $("exTag").innerHTML=isSample?'<span class="example">'+t("ex_tag")+'</span>':'<span class="pill good">'+t("real_tag")+escapeH(fileName)+'</span>';
-  var head=["c_mfr","c_model","c_scop","c_etas","c_prated","c_sound","c_cert","c_valid"];
-  var h="<tr>"+head.map(function(k,i){return "<th"+(i>=2&&i<=5?' class="num"':"")+">"+t(k)+"</th>"}).join("")+"<th></th></tr>";
-  var shown=rows.slice(0,50);
-  var body=shown.map(function(r,i){
-    var vs=validState(r.valid),lab=vs==="valid"?t("valid"):vs==="expired"?t("expired"):t("unk");
-    return "<tr><td>"+escapeH(r.mfr)+"</td><td>"+escapeH(r.model)+'</td><td class="num">'+escapeH(r.scop)+'</td><td class="num">'+escapeH(r.etas)+'</td><td class="num">'+escapeH(r.prated)+'</td><td class="num">'+escapeH(r.sound)+"</td><td>"+escapeH(r.cert)+"</td><td>"+escapeH(r.valid)+' <span class="pill '+(vs==="valid"?"good":vs==="expired"?"bad":"neutral")+'">'+lab+'</span></td><td><button class="btn small ghost" data-use="'+data.indexOf(r)+'">'+t("use")+"</button></td></tr>"
+  refreshCascade();
+  var rows=filtered();
+  $("exTag").innerHTML=isSample?'<span class="example">'+t("ex_tag")+'</span>':'<span class="pill good">'+t("real_tag")+escapeH(fileName)+" ("+fmt(data.length)+')</span>';
+  $("acad").hidden=isSample;$("clearData").hidden=isSample;
+  var head=["c_mfr","c_model","c_zone","c_temp","c_scop","c_etas","c_prated","c_sound","c_cert"].concat(hasDates?["c_valid"]:[]);$("fv").parentNode.hidden=!hasDates;$("certSum").hidden=!hasDates||isSample;
+  var h="<tr>"+head.map(function(k,i){return "<th"+(i>=4&&i<=7?' class="num"':"")+">"+t(k)+"</th>"}).join("")+"<th></th></tr>";
+  var shown=rows.slice(0,shownLimit);
+  var body=shown.map(function(r){
+    var vs=r._v,lab=vs==="valid"?t("valid"):vs==="expired"?t("expired"):t("unk");
+    var zc=r._z?t(ZL[r._z]):escapeH(r.zone),tc=r._t?r._t+" °C":escapeH(r.temp);
+    return "<tr><td>"+escapeH(r.mfr)+"</td><td>"+escapeH(r.model)+"</td><td>"+zc+"</td><td>"+tc+'</td><td class="num">'+escapeH(r.scop)+'</td><td class="num">'+escapeH(r.etas)+'</td><td class="num">'+escapeH(r.prated)+'</td><td class="num">'+escapeH(r.sound)+"</td><td>"+escapeH(r.cert)+"</td>"+(hasDates?"<td>"+escapeH(r.valid)+(r.assumed?' <span class="pill neutral">'+t("assumed")+'</span>':' <span class="pill '+(vs==="valid"?"good":vs==="expired"?"bad":"neutral")+'">'+lab+'</span>')+'</td>':"")+'<td>'+(r._s?'<button class="btn small ghost" data-use="'+data.indexOf(r)+'">'+t("use")+"</button>":"")+"</td></tr>"
   }).join("");
-  $("certTable").innerHTML=h+(shown.length?body:'<tr><td colspan="9">'+t("none")+"</td></tr>");
+  var more=rows.length>shown.length?'<tr><td colspan="11"><button class="btn small ghost" id="moreBtn">'+t("more")+"</button></td></tr>":"";
+  $("certTable").innerHTML=h+(shown.length?body+more:'<tr><td colspan="11">'+t("none")+"</td></tr>");
   $("certCount").textContent=t("cnt",{a:shown.length,b:rows.length});
+  var v=0,e=0,u=0;rows.forEach(function(r){if(r._v==="valid")v++;else if(r._v==="expired")e++;else u++});
+  $("certSum").textContent=t("sum_v",{v:fmt(v),e:fmt(e),u:fmt(u)});
 }
 function escapeH(s){return String(s===undefined||s===null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 /* import */
 var raw=null;
-var GUESS={mfr:/manufact|brand|holder|company|εταιρ/i,model:/model|type|product|name|μοντέλο/i,scop:/scop/i,etas:/η\s*s|etas|eta_s|seasonal.*effic/i,prated:/prated|rated.*(output|capacity)|capacity/i,sound:/sound|\blw\b|noise/i,cert:/certificate|licen|cert/i,valid:/valid|expir|until|date/i};
-var FIELDS=["mfr","model","scop","etas","prated","sound","cert","valid"];
+var GUESS={zone:/climate|zone|κλιμ/i,temp:/temperature|application|θερμοκρασ|\btemp/i,mfr:/manufact|brand|holder|company|εταιρ/i,model:/model|type|product|name|μοντέλο/i,scop:/scop/i,etas:/η\s*s|etas|eta_s|seasonal.*effic/i,prated:/prated|rated.*(output|capacity)|capacity/i,sound:/sound|\blw\b|noise/i,cert:/certificate|licen|cert/i,valid:/valid|expir|until|date/i};
+var FIELDS=["mfr","model","zone","temp","scop","etas","prated","sound","cert","valid"];
 function onFile(ev){
   var f=ev.target.files[0];if(!f)return;
   var rd=new FileReader();
@@ -469,10 +538,16 @@ function buildMapper(){
 }
 function applyMap(){
   var idx={};FIELDS.forEach(function(k){idx[k]=+$("map-"+k).value});
-  data=raw.rows.filter(function(r){return r.some(function(c){return String(c).trim()!==""})}).map(function(r){
+  var rows=raw.rows.filter(function(r){return r.some(function(c){return String(c).trim()!==""})}).map(function(r){
     var o={};FIELDS.forEach(function(k){o[k]=idx[k]>=0?r[idx[k]]:""});return o});
-  isSample=false;fileName=raw.name;renderCerts();
+  if($("remember").checked)idbSet("data",{rows:rows,name:raw.name,saved:Date.now()}).catch(function(){});
+  setData(rows,raw.name,true);renderCerts();
 }
+/* local storage of the loaded file: stays in this browser only */
+function idb(){return new Promise(function(res,rej){if(!window.indexedDB){rej();return}var r=indexedDB.open("pumpcheck",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbSet(k,v){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=res;tx.onerror=rej})})}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction("kv","readonly").objectStore("kv").get(k);q.onsuccess=function(){res(q.result)};q.onerror=rej})})}
+function idbDel(k){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("kv","readwrite");tx.objectStore("kv").delete(k);tx.oncomplete=res;tx.onerror=rej})})}
 
 /* ---------- engine ---------- */
 function city(){return CITIES.filter(function(c){return c[0]===$("city").value})[0]||CITIES[0]}
@@ -487,11 +562,40 @@ function calc(){
   return{scop:scop,gap:gap,fuel:fuel,eff:eff,pe:pe,pf:pf,Q:Q,boiler:boiler,be:be,measured:!!(cons&&cons>0),needKwhl:(fuel==="oil"&&!(kwhl>0)),
     lab:sc(0),typ:sc(gap),bad:sc(Math.min(gap+0.10,0.6))};
 }
+function syncSel(){
+  if(!sel)return;selMiss=false;
+  var z=$("zone").value,a=$("atemp").value,known=sel._sib.some(function(x){return x._z||x._t});
+  if(!known)return;
+  var m=sel._sib.filter(function(x){return x._z===z&&x._t===a&&x._s})[0];
+  if(m){if(+$("scop").value!==m._s){$("scop").value=m._s;toast(t("sel_upd",{s:fmt(m._s,2)}))}}else selMiss=true;
+}
+function renderSel(){
+  var el=$("selInfo");if(!sel){el.innerHTML="";return}
+  var vs=sel._v,txt=vs==="valid"?t("sel_ok",{d:escapeH(sel.valid)}):vs==="expired"?t("sel_exp"):t("sel_unk");
+  var combos=sel._sib.filter(function(x){return x._s}).map(function(x){return (x._z?t(ZL[x._z]):"?")+" "+(x._t?x._t+" °C":"")+": "+fmt(x._s,2)}).join(" · ");
+  el.innerHTML="<b>"+escapeH(sel.mfr+" "+sel.model)+"</b> · "+escapeH(sel.cert)+' <span class="pill '+(vs==="valid"?"good":vs==="expired"?"bad":"neutral")+'">'+txt+"</span><br>"+t("sel_decl")+": "+escapeH(combos)+(selMiss?'<br><span style="color:var(--warn)">'+t("sel_none")+"</span>":"");
+}
+function quant(a,p){var i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo)}
+function renderMarket(){
+  var box=$("mkt");if(isSample){box.hidden=true;return}
+  var z=$("zone").value,a=$("atemp").value,sc=+$("scop").value;box.hidden=false;
+  var pop=data.filter(function(r){return r._s&&(!hasZT||(r._z===z&&r._t===a))&&(!mktValid||!hasDates||r._v==="valid")}).map(function(r){return r._s}).sort(function(x,y){return x-y});
+  var chk='<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input id="mktv" type="checkbox" '+(mktValid?"checked":"")+' style="width:auto"><span>'+t("mk_valid")+"</span></label>";
+  var head="<h3>"+t("mk_h")+"</h3>";
+  if(!pop.length||!(sc>0)){box.innerHTML=head+'<div class="verdict warn"><span>'+t("mk_none")+"</span></div>"+chk;return}
+  var lt=0,eq=0;pop.forEach(function(v){if(Math.abs(v-sc)<0.005)eq++;else if(v<sc)lt++});
+  var pct=(lt+0.5*eq)/pop.length*100;
+  box.innerHTML=head+'<div class="kpis"><div class="kpi main"><div class="v">'+fmt(pct)+'</div><div class="l">'+t("mk_pct")+'</div></div><div class="kpi"><div class="v">'+fmt(quant(pop,0.5),2)+'</div><div class="l">'+t("mk_med")+'</div></div><div class="kpi"><div class="v">'+fmt(quant(pop,0.25),2)+"–"+fmt(quant(pop,0.75),2)+'</div><div class="l">'+t("mk_iqr")+'</div></div><div class="kpi"><div class="v">'+fmt(pop.length)+'</div><div class="l">'+t("mk_n")+"</div></div></div>"+
+   "<p>"+t("mk_desc",{s:fmt(sc,2),p:fmt(pct),z:t(ZL[z]),a:a})+"</p>"+chk+
+   (hasZT?"":'<div class="verdict warn"><span>'+t("mk_nozt")+"</span></div>")+(pop.length<20?'<div class="verdict warn"><span>'+t("mk_small")+"</span></div>":"")+
+   '<p class="note">'+t("mk_note")+"</p>";
+}
 function renderExpected(){
   var c=city(),r=calc(),f=r.fuel;
   $("gapL").textContent=t("gapL",{g:Math.round(r.gap*100)});
   $("consL").textContent=t(f==="oil"?"cL_oil":"cL_gas");$("kwhlBox").hidden=(f!=="oil");
   $("cityInfo").textContent=t("hdd",{h:fmt(c[3])});
+  renderSel();renderMarket();
   if(!(r.Q>0)){$("res2").innerHTML='<div class="verdict warn"><span>'+t(r.needKwhl&&r.measured?"need_kwhl":"need_demand")+"</span></div>";return}
   if(!(r.pe>0&&r.pf>0)){var s0=r.typ;$("res2").innerHTML='<div class="kpis"><div class="kpi main"><div class="v">'+fmt(s0.spf,2)+'</div><div class="l">'+t("r_spf")+'</div></div><div class="kpi"><div class="v">'+fmt(r.Q)+'</div><div class="l">'+t("r_heat")+" ("+t("kwh")+")</div></div><div class=\"kpi\"><div class=\"v\">"+fmt(s0.el)+'</div><div class="l">'+t("r_el")+" ("+t("kwh")+")</div></div></div><div class=\"verdict warn\"><span>"+t(r.needKwhl?"need_kwhl":"need_prices")+'</span></div><p class="note">'+t("est_note")+"</p>";return}
   var s=r.typ,mx=Math.max(r.boiler,s.cost,1);
@@ -552,17 +656,24 @@ function renderAll(){
 $("lg-el").onclick=function(){lang="el";store("pc-lang","el");applyLang()};
 $("lg-en").onclick=function(){lang="en";store("pc-lang","en");applyLang()};
 document.querySelectorAll("nav.tabs button").forEach(function(b){b.onclick=function(){setTab(b.getAttribute("data-tab"))}});
-$("q").oninput=renderCerts;$("file").onchange=onFile;
+$("q").oninput=function(){shownLimit=50;renderCerts()};$("file").onchange=onFile;
+["fz","ft","fv","fm","fmod"].forEach(function(id){$(id).addEventListener("input",function(){shownLimit=50;renderCerts()})});
+$("clearData").onclick=function(){idbDel("data").catch(function(){});useSample();renderCerts();toast(t("cleared"))};
+$("mkt").onchange=function(ev){if(ev.target.id==="mktv"){mktValid=ev.target.checked;renderMarket()}};
 $("certTable").onclick=function(ev){
+  if(ev.target.closest("#moreBtn")){shownLimit+=100;renderCerts();return}
   var b=ev.target.closest("[data-use]");if(!b)return;
-  var r=data[+b.getAttribute("data-use")],s=num(r.scop);
-  if(s){$("scop").value=s;scop3Touched=false;toast(t("used",{s:fmt(s,2)}));setTab("expected")}
+  var r=data[+b.getAttribute("data-use")];if(!r||!r._s)return;
+  sel=r;sel._sib=data.filter(function(x){return x.cert===r.cert&&x.model===r.model});selMiss=false;
+  $("scop").value=r._s;if(r._z)$("zone").value=r._z;if(r._t)$("atemp").value=r._t;
+  scop3Touched=false;toast(t("used",{s:fmt(r._s,2)}));setTab("expected")
 };
 ["city","area","qspec","fuel","cons","eff","scop","zone","atemp","pe","pg","po","gap","kwhl"].forEach(function(id){
   $(id).addEventListener("input",function(){
     if(id==="gap")gapTouched=true;
     if(id==="fuel"){$("eff").value=E.eff[$("fuel").value]}
-    if(id==="scop")scop3Touched=false;
+    if(id==="scop"){scop3Touched=false;sel=null}
+    if(id==="zone"||id==="atemp")syncSel();
     renderAll();
   });
 });
@@ -577,6 +688,7 @@ window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(
 (function(){
   var l=load("pc-lang");if(l==="en")lang="en";
   applyLang();
+  idbGet("data").then(function(d){if(d&&d.rows&&d.rows.length){setData(d.rows,d.name,true);renderAll();toast(t("restored",{n:fmt(d.rows.length)}))}}).catch(function(){});
   var h=location.hash.slice(1);setTab(["certificate","expected","check"].indexOf(h)>=0?h:"certificate");
 })();
 </script>
