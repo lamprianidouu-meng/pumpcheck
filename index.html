@@ -688,7 +688,7 @@ $("certTable").onclick=function(ev){
   });
 });
 $("res3").onclick=function(ev){var b=ev.target.closest("#useGap");if(!b)return;var g=Math.min(40,Math.max(0,Math.round(+b.getAttribute("data-gap"))));$("gap").value=g;$("scop").value=b.getAttribute("data-scop");scop3Touched=false;toast(t("gap_used",{g:g}));setTab("expected")};
-var PRESETS={eu25:[0.2896,0.1228,null],gr25:[0.170,0.0787,1.02],gr26:[0.25,0.110,1.79]};
+var PRESETS={eu25:[0.2896,0.1228,null],gr25:[0.170,0.0787,1.02],gr26:[0.25,0.110,1.92]};
 $("preset").onchange=function(){var p=PRESETS[$("preset").value];if(p){$("pe").value=p[0];$("pg").value=p[1];if(p[2]!==null)$("po").value=p[2]}renderAll()};
 ["pe","pg","po"].forEach(function(id){$(id).addEventListener("input",function(){$("preset").value="custom"})});
 ["mode","qh","qe","scop3","period","bnd","tout","tsup"].forEach(function(id){$(id).addEventListener("input",function(){if(id==="scop3")scop3Touched=true;renderAll()})});
